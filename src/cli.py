@@ -22,11 +22,12 @@ OUTPUT_DIR = Path(__file__).resolve().parent.parent / "output"
 def cmd_daily(as_of: date, prefer_real: bool) -> int:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     source = get_source(prefer_real=prefer_real)
-    mode = "真实数据" if source.__class__.__name__ == "AkshareDataSource" else "样例数据（离线演示，非真实行情）"
+    is_sample = source.__class__.__name__ != "AkshareDataSource"
+    mode = "样例数据（离线演示，非真实行情）" if is_sample else "真实数据"
     rows = build_full_rows(source, as_of)
 
-    public_md = render_public(rows, as_of)
-    full_md = render_full(rows, as_of)
+    public_md = render_public(rows, as_of, sample=is_sample)
+    full_md = render_full(rows, as_of, sample=is_sample)
     csv_text = to_csv(rows)
 
     public_path = OUTPUT_DIR / f"public_{as_of.isoformat()}.md"
